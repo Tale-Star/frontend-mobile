@@ -314,6 +314,26 @@ La selección del ambiente se realiza en tiempo de compilación mediante el argu
 
 ## 9. Guía de Instalación y Ejecución
 
+### APK de la demo en Azure
+
+Desde la raíz del repositorio, con el origen HTTPS público confirmado en la variable de entorno `TALE_STAR_API_ORIGIN`, ejecuta el siguiente comando de PowerShell.
+
+```powershell
+$origin = $env:TALE_STAR_API_ORIGIN
+if ($origin -notmatch '^https://[^\s/?#@\\]+/?$') {
+    throw 'Define TALE_STAR_API_ORIGIN con el origen HTTPS público de Azure.'
+}
+& 'E:/flutter-sdk/bin/flutter.bat' build apk --release `
+    --dart-define=APP_ENV=production `
+    "--dart-define=API_BASE_URL=$($origin.TrimEnd('/'))" `
+    --dart-define=USE_MOCK_DATA=false `
+    --dart-define=USE_MOCK_AR=false
+```
+
+`API_BASE_URL` recibe únicamente el origen HTTPS y tiene prioridad sobre `environments/.env.production`. La aplicación añade `/api/v1` a sus rutas. Las solicitudes de generación de la demo devuelven muestras preexistentes de imágenes, ilustraciones de cuentos y audio.
+
+El comando genera `build/app/outputs/flutter-apk/app-release.apk`. La demo conectada usa el identificador `com.startale.startale_mobile.demo` y la versión `1.0.4+5`. El identificador propio permite instalarla junto al APK offline 1.0.3. El APK de demo usa la firma de depuración para instalación directa. La publicación en Google Play requiere configurar la firma de publicación.
+
 ### Prerrequisitos
 1. **Flutter SDK:** Versión 3.41.9 instalada y configurada en el `PATH`.
 2. **Android Studio / SDK:** Android SDK Command-line Tools, Platform-tools y SDK Platform 35/36.

@@ -4,7 +4,7 @@
     <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
 
     <application
-        android:label="Tale Star"
+        android:label="Tale Star Demo"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <!-- Declaración opcional de ARCore para compatibilidad universal con dispositivos Android -->

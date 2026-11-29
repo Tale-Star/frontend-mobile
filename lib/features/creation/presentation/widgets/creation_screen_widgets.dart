@@ -30,6 +30,13 @@ class CreationScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const Padding(
+                padding: EdgeInsets.only(bottom: AppSpacing.md),
+                child: Text(
+                  'En esta demo, el servidor devuelve muestras preexistentes '
+                  'de imágenes, ilustraciones y audio.',
+                ),
+              ),
               for (final child in children)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.md),
