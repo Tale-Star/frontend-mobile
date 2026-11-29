@@ -18,6 +18,7 @@ import 'features/library/data/datasources/library_remote_datasource.dart';
 import 'features/library/data/repositories/library_repository_impl.dart';
 import 'features/library/domain/repositories/library_repository.dart';
 import 'features/library/presentation/cubit/library_cubit.dart';
+import 'features/creation/data/creation_api.dart';
 import 'features/music/data/repositories/music_repository_impl.dart';
 import 'features/music/data/services/audio_player_service.dart';
 import 'features/music/data/services/just_audio_player_service_impl.dart';
@@ -101,10 +102,18 @@ Future<void> initDependencies({
   }
 
   // ---------------------------------------------------------------------------
+  // Creación de imágenes, cuentos y música mediante el backend autenticado
+  // ---------------------------------------------------------------------------
+  sl.registerLazySingleton<CreationApi>(() => CreationApi(sl<Dio>()));
+
+  // ---------------------------------------------------------------------------
   // Autenticación (Fase 1)
   // ---------------------------------------------------------------------------
+
   if (testAuthRemoteDataSource != null) {
-    sl.registerLazySingleton<AuthRemoteDataSource>(() => testAuthRemoteDataSource);
+    sl.registerLazySingleton<AuthRemoteDataSource>(
+      () => testAuthRemoteDataSource,
+    );
   } else {
     sl.registerLazySingleton<AuthRemoteDataSource>(
       () => AuthRemoteDataSourceImpl(dio: sl()),
@@ -135,16 +144,16 @@ Future<void> initDependencies({
   if (testAuthCubit != null) {
     sl.registerLazySingleton<AuthCubit>(() => testAuthCubit);
   } else {
-    sl.registerLazySingleton<AuthCubit>(
-      () => AuthCubit(authRepository: sl()),
-    );
+    sl.registerLazySingleton<AuthCubit>(() => AuthCubit(authRepository: sl()));
   }
 
   // ---------------------------------------------------------------------------
   // Biblioteca y Contenido (Fase 2)
   // ---------------------------------------------------------------------------
   if (testLibraryRemoteDataSource != null) {
-    sl.registerLazySingleton<LibraryRemoteDataSource>(() => testLibraryRemoteDataSource);
+    sl.registerLazySingleton<LibraryRemoteDataSource>(
+      () => testLibraryRemoteDataSource,
+    );
   } else {
     sl.registerLazySingleton<LibraryRemoteDataSource>(
       () => LibraryRemoteDataSourceImpl(dio: sl()),
@@ -154,9 +163,7 @@ Future<void> initDependencies({
   if (testLibraryRepository != null) {
     sl.registerLazySingleton<LibraryRepository>(() => testLibraryRepository);
   } else if (useMock) {
-    sl.registerLazySingleton<LibraryRepository>(
-      () => MockLibraryRepository(),
-    );
+    sl.registerLazySingleton<LibraryRepository>(() => MockLibraryRepository());
   } else {
     sl.registerLazySingleton<LibraryRepository>(
       () => LibraryRepositoryImpl(remoteDataSource: sl()),
@@ -175,7 +182,9 @@ Future<void> initDependencies({
   // Lector de Cuentos (Fase 3)
   // ---------------------------------------------------------------------------
   if (testReaderRemoteDataSource != null) {
-    sl.registerLazySingleton<ReaderRemoteDataSource>(() => testReaderRemoteDataSource);
+    sl.registerLazySingleton<ReaderRemoteDataSource>(
+      () => testReaderRemoteDataSource,
+    );
   } else {
     sl.registerLazySingleton<ReaderRemoteDataSource>(
       () => ReaderRemoteDataSourceImpl(dio: sl()),
@@ -185,9 +194,7 @@ Future<void> initDependencies({
   if (testReaderRepository != null) {
     sl.registerLazySingleton<ReaderRepository>(() => testReaderRepository);
   } else if (useMock) {
-    sl.registerLazySingleton<ReaderRepository>(
-      () => MockReaderRepository(),
-    );
+    sl.registerLazySingleton<ReaderRepository>(() => MockReaderRepository());
   } else {
     sl.registerLazySingleton<ReaderRepository>(
       () => ReaderRepositoryImpl(remoteDataSource: sl()),
@@ -212,9 +219,7 @@ Future<void> initDependencies({
   if (testMusicRepository != null) {
     sl.registerLazySingleton<MusicRepository>(() => testMusicRepository);
   } else if (useMock) {
-    sl.registerLazySingleton<MusicRepository>(
-      () => MockMusicRepository(),
-    );
+    sl.registerLazySingleton<MusicRepository>(() => MockMusicRepository());
   } else {
     sl.registerLazySingleton<MusicRepository>(
       () => MusicRepositoryImpl(remoteDataSource: sl()),
@@ -245,10 +250,7 @@ Future<void> initDependencies({
   }
 
   sl.registerFactory<ArCubit>(
-    () => testArCubit ?? ArCubit(
-      arService: sl(),
-      readerRepository: sl(),
-    ),
+    () => testArCubit ?? ArCubit(arService: sl(), readerRepository: sl()),
   );
 
   // ---------------------------------------------------------------------------
@@ -265,7 +267,9 @@ Future<void> initDependencies({
   }
 
   if (testParentalPinRepository != null) {
-    sl.registerLazySingleton<ParentalPinRepository>(() => testParentalPinRepository);
+    sl.registerLazySingleton<ParentalPinRepository>(
+      () => testParentalPinRepository,
+    );
   } else if (useMock) {
     sl.registerLazySingleton<ParentalPinRepository>(
       () => MockParentalPinRepository(

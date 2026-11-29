@@ -48,7 +48,15 @@ class TsButton extends StatelessWidget {
         children: [
           Icon(icon, size: 18),
           const SizedBox(width: 8),
-          Text(label, style: AppTypography.button()),
+          Flexible(
+            child: Text(
+              label,
+              style: AppTypography.button(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+            ),
+          ),
         ],
       );
     } else {
@@ -74,8 +82,12 @@ class TsButton extends StatelessWidget {
         button = ElevatedButton(
           onPressed: effectiveOnPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: isDark ? AppColors.surface2Dark : AppColors.surface2Light,
-            foregroundColor: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+            backgroundColor: isDark
+                ? AppColors.surface2Dark
+                : AppColors.surface2Light,
+            foregroundColor: isDark
+                ? AppColors.textPrimaryDark
+                : AppColors.textPrimaryLight,
             elevation: 0,
             shape: const RoundedRectangleBorder(borderRadius: AppRadii.sm),
           ),
@@ -100,7 +112,9 @@ class TsButton extends StatelessWidget {
         button = OutlinedButton(
           onPressed: effectiveOnPressed,
           style: OutlinedButton.styleFrom(
-            foregroundColor: isDark ? AppColors.primary300 : AppColors.primary900,
+            foregroundColor: isDark
+                ? AppColors.primary300
+                : AppColors.primary900,
             side: BorderSide(
               color: isDark ? AppColors.primary500 : AppColors.primary900,
               width: 1.5,
@@ -115,7 +129,9 @@ class TsButton extends StatelessWidget {
         button = TextButton(
           onPressed: effectiveOnPressed,
           style: TextButton.styleFrom(
-            foregroundColor: isDark ? AppColors.primary300 : AppColors.primary900,
+            foregroundColor: isDark
+                ? AppColors.primary300
+                : AppColors.primary900,
             shape: const RoundedRectangleBorder(borderRadius: AppRadii.sm),
           ),
           child: childContent,

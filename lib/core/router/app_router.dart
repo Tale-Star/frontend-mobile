@@ -12,9 +12,12 @@ import '../../features/child_mode/presentation/screens/pin_setup_screen.dart';
 import '../../features/child_mode/presentation/screens/pin_validation_dialog.dart';
 import '../../features/library/domain/entities/library_item_entity.dart';
 import '../../features/library/presentation/screens/image_viewer_screen.dart';
-import '../../features/library/presentation/screens/images_screen.dart';
+import '../../features/library/presentation/cubit/library_cubit.dart';
+import '../../features/creation/data/creation_api.dart';
+import '../../features/creation/presentation/screens/image_creation_screen.dart';
+import '../../features/creation/presentation/screens/story_creation_screen.dart';
+import '../../features/creation/presentation/screens/music_creation_screen.dart';
 import '../../features/library/presentation/screens/library_screen.dart';
-import '../../features/library/presentation/screens/music_tab_screen.dart';
 import '../../features/library/presentation/screens/stories_tab_screen.dart';
 import '../../features/music/presentation/screens/music_player_screen.dart';
 import '../../features/music/presentation/widgets/persistent_mini_player.dart';
@@ -37,16 +40,17 @@ class AppRouter {
     required SecureStorageService secureStorageService,
     required PreferencesService preferencesService,
     Listenable? refreshListenable,
-  })  : _secureStorageService = secureStorageService,
-        _preferencesService = preferencesService,
-        _refreshListenable = refreshListenable;
+  }) : _secureStorageService = secureStorageService,
+       _preferencesService = preferencesService,
+       _refreshListenable = refreshListenable;
 
   late final GoRouter router = GoRouter(
     initialLocation: RouteNames.libraryPath,
     refreshListenable: _refreshListenable,
     redirect: (context, state) async {
       final hasToken = await _secureStorageService.hasToken();
-      final isAuthRoute = state.matchedLocation == RouteNames.loginPath ||
+      final isAuthRoute =
+          state.matchedLocation == RouteNames.loginPath ||
           state.matchedLocation == RouteNames.registerPath ||
           state.matchedLocation == RouteNames.forgotPasswordPath;
 
@@ -56,7 +60,9 @@ class AppRouter {
       }
 
       // Si ya hay token e intenta ir al login o registro, redirige a la biblioteca
-      if (hasToken && (state.matchedLocation == RouteNames.loginPath || state.matchedLocation == RouteNames.registerPath)) {
+      if (hasToken &&
+          (state.matchedLocation == RouteNames.loginPath ||
+              state.matchedLocation == RouteNames.registerPath)) {
         return RouteNames.libraryPath;
       }
 
@@ -69,7 +75,8 @@ class AppRouter {
             : RouteNames.storiesPath;
 
         // En Modo Niño solo se autoriza consumir el recurso protegido o desbloquear con PIN
-        final allowedInChildMode = state.matchedLocation.startsWith('/stories') ||
+        final allowedInChildMode =
+            state.matchedLocation.startsWith('/stories') ||
             state.matchedLocation.startsWith('/story') ||
             state.matchedLocation.startsWith('/media/image') ||
             state.matchedLocation.startsWith('/music/player') ||
@@ -110,6 +117,7 @@ class AppRouter {
         builder: (context, state, navigationShell) {
           final isChildMode = _preferencesService.isChildModeActive;
           return Scaffold(
+            key: ValueKey('workspace-${_preferencesService.currentUserId}'),
             body: navigationShell,
             bottomNavigationBar: isChildMode
                 ? const SizedBox.shrink()
@@ -122,7 +130,8 @@ class AppRouter {
                         onTap: (index) {
                           navigationShell.goBranch(
                             index,
-                            initialLocation: index == navigationShell.currentIndex,
+                            initialLocation:
+                                index == navigationShell.currentIndex,
                           );
                         },
                       ),
@@ -137,7 +146,10 @@ class AppRouter {
               GoRoute(
                 path: RouteNames.imagesPath,
                 name: RouteNames.images,
-                builder: (context, state) => const ImagesScreen(),
+                builder: (context, state) => ImageCreationScreen(
+                  api: sl<CreationApi>(),
+                  onLibrarySaved: () => sl<LibraryCubit>().refresh(),
+                ),
               ),
             ],
           ),
@@ -148,7 +160,13 @@ class AppRouter {
               GoRoute(
                 path: RouteNames.storiesPath,
                 name: RouteNames.stories,
-                builder: (context, state) => const StoriesTabScreen(),
+                builder: (context, state) =>
+                    _preferencesService.isChildModeActive
+                    ? const StoriesTabScreen()
+                    : StoryCreationScreen(
+                        api: sl<CreationApi>(),
+                        onLibrarySaved: () => sl<LibraryCubit>().refresh(),
+                      ),
               ),
             ],
           ),
@@ -159,7 +177,10 @@ class AppRouter {
               GoRoute(
                 path: RouteNames.musicPath,
                 name: RouteNames.music,
-                builder: (context, state) => const MusicTabScreen(),
+                builder: (context, state) => MusicCreationScreen(
+                  api: sl<CreationApi>(),
+                  onLibrarySaved: () => sl<LibraryCubit>().refresh(),
+                ),
               ),
             ],
           ),
@@ -238,9 +259,7 @@ class AppRouter {
         name: RouteNames.pinUnlock,
         builder: (context, state) => Scaffold(
           appBar: const TsAppBar(title: 'Desbloqueo con PIN Parental'),
-          body: Center(
-            child: PinValidationDialog(cubit: sl<ChildModeCubit>()),
-          ),
+          body: Center(child: PinValidationDialog(cubit: sl<ChildModeCubit>())),
         ),
       ),
     ],
@@ -251,11 +270,18 @@ class AppRouter {
 class GoRouterRefreshStream extends ChangeNotifier {
   final List<StreamSubscription<dynamic>> _subscriptions = [];
 
-  GoRouterRefreshStream(Stream<dynamic> stream, [Stream<dynamic>? additionalStream]) {
+  GoRouterRefreshStream(
+    Stream<dynamic> stream, [
+    Stream<dynamic>? additionalStream,
+  ]) {
     notifyListeners();
-    _subscriptions.add(stream.asBroadcastStream().listen((_) => notifyListeners()));
+    _subscriptions.add(
+      stream.asBroadcastStream().listen((_) => notifyListeners()),
+    );
     if (additionalStream != null) {
-      _subscriptions.add(additionalStream.asBroadcastStream().listen((_) => notifyListeners()));
+      _subscriptions.add(
+        additionalStream.asBroadcastStream().listen((_) => notifyListeners()),
+      );
     }
   }
 
